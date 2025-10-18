@@ -9,7 +9,7 @@
 .git
 .gitignore
 
-# Node modules
+# Node modules (should be rebuilt in container)
 node_modules
 npm-debug.log*
 yarn-debug.log*
@@ -54,6 +54,20 @@ jspm_packages/
 # Yarn Integrity file
 .yarn-integrity
 
+# Security: Shell scripts (potential security risk)
+# These may contain debugging or download scripts that shouldn't be in production
+*.sh
+
+# Security: Binary files
+*.bin
+*.out
+
+# Security: Log files (may contain sensitive info)
+*.log
+
+# Security: Python files (not needed in Node.js app)
+*.py
+
 # dotenv environment variables file
 .env
 
@@ -88,6 +102,8 @@ __tests__/
 *.test.js
 *.spec.js
 
-# Temporary files
+# Temporary files (potential security risk)
 tmp/
 temp/
+uploads/
+exports/
