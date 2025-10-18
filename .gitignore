@@ -1,6 +1,12 @@
-﻿# env & keys
-.env.local
+﻿# Environment files
 .env
+.env.local
+.env.production
+.env.test
+.env.development
+.env.*.local
+
+# Keys and credentials
 *.pem
 *.p12
 *credentials*.json
