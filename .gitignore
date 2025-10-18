@@ -6,6 +6,10 @@
 .env.development
 .env.*.local
 
+# Development environment files
+docker-compose.dev.yml
+.env.dev
+
 # Keys and credentials
 *.pem
 *.p12

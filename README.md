@@ -18,7 +18,26 @@ Supabase settings:
   - http://localhost:3005/auth/callback
   - https://och.ai/auth/callback
 
-Run the development server:
+## 开发环境
+
+### 使用Docker（推荐）
+
+```bash
+# 1. 创建开发环境配置
+cp env.example .env.local
+# 编辑 .env.local 文件
+
+# 2. 创建开发环境Docker配置
+# 参考 DEVELOPMENT.md 文件
+
+# 3. 启动开发环境
+docker compose -f docker-compose.dev.yml up -d
+
+# 4. 访问应用
+open http://localhost:3006
+```
+
+### 本地开发
 
 ```bash
 npm run dev
@@ -31,6 +50,8 @@ bun dev
 ```
 
 Open [http://localhost:3005](http://localhost:3005) with your browser to see the result.
+
+详细开发环境设置请参考 [DEVELOPMENT.md](./DEVELOPMENT.md)
 
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
