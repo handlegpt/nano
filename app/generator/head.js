@@ -1,18 +1,18 @@
 export default function Head() {
   return (
     <>
-      <title>Nano Banana (nanobanana) – AI Image Editor · Gemini 2.5 Flash</title>
+      <title>och.ai (nanobanana) – AI Image Editor · Gemini 2.5 Flash</title>
       <meta name="description" content="Nanobanana AI image editor powered by Google Gemini 2.5 Flash image editor—transfer styles, add or remove objects, replace elements, and refine with text or image prompts." />
       <meta name="keywords" content="nanobanana, nano banana, AI image editor, Google Gemini 2.5 Flash image editor" />
       <link rel="canonical" href="https://www.och.ai/generator" />
       <meta property="og:type" content="website" />
-      <meta property="og:title" content="Nano Banana (nanobanana) – AI Image Editor · Gemini 2.5 Flash" />
+      <meta property="og:title" content="och.ai (nanobanana) – AI Image Editor · Gemini 2.5 Flash" />
       <meta property="og:description" content="Nanobanana AI image editor powered by Google Gemini 2.5 Flash image editor—transfer styles, add or remove objects, replace elements, and refine with text or image prompts." />
       <meta property="og:url" content="https://www.och.ai/generator" />
       <meta property="og:image" content="/og/generator.png" />
       <meta property="og:image:alt" content="Nanobanana AI image editor · Google Gemini 2.5 Flash" />
       <meta name="twitter:card" content="summary_large_image" />
-      <meta name="twitter:title" content="Nano Banana (nanobanana) – AI Image Editor · Gemini 2.5 Flash" />
+      <meta name="twitter:title" content="och.ai (nanobanana) – AI Image Editor · Gemini 2.5 Flash" />
       <meta name="twitter:description" content="Nanobanana AI image editor powered by Google Gemini 2.5 Flash image editor—transfer styles, add or remove objects, replace elements, and refine with text or image prompts." />
       <meta name="twitter:image" content="/og/generator.png" />
       <meta name="twitter:image:alt" content="Nanobanana AI image editor · Google Gemini 2.5 Flash" />
