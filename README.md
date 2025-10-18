@@ -7,7 +7,7 @@ Environment variables:
 Create a `.env.local` with at least:
 
 ```
-NEXT_PUBLIC_SITE_URL=http://localhost:3000
+NEXT_PUBLIC_SITE_URL=http://localhost:3005
 NEXT_PUBLIC_SUPABASE_URL=your-supabase-url
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your-supabase-anon-key
 ```
@@ -15,7 +15,7 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=your-supabase-anon-key
 Supabase settings:
 - Add Google as an OAuth provider in Supabase Auth.
 - Authorized redirect URLs must include:
-  - http://localhost:3000/auth/callback
+  - http://localhost:3005/auth/callback
   - https://och.ai/auth/callback
 
 Run the development server:
@@ -30,7 +30,7 @@ pnpm dev
 bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3005](http://localhost:3005) with your browser to see the result.
 
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 

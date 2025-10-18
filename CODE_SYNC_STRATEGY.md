@@ -83,7 +83,7 @@ docker build -t nano-ai-app:latest .
 # 运行生产容器
 docker run -d \
   --name nano-ai-app \
-  -p 3000:3000 \
+  -p 3005:3000 \
   --env-file .env.production \
   nano-ai-app:latest
 ```

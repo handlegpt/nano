@@ -74,7 +74,7 @@ nano .env.local
 
 ```bash
 # 应用基础配置
-NEXT_PUBLIC_SITE_URL=http://localhost:3000
+NEXT_PUBLIC_SITE_URL=http://localhost:3005
 
 # Supabase配置（必需）
 NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
@@ -122,7 +122,7 @@ docker build -t ai-image-app:latest .
 # 运行容器
 docker run -d \
   --name ai-image-app \
-  -p 3000:3000 \
+  -p 3005:3000 \
   --env-file .env.local \
   ai-image-app:latest
 ```
@@ -131,7 +131,7 @@ docker run -d \
 
 ### 包含的服务
 
-1. **app** - Next.js应用（端口3000）
+1. **app** - Next.js应用（端口3005）
 2. **postgres** - PostgreSQL数据库（端口5432）
 3. **redis** - Redis缓存（端口6379）
 
@@ -153,7 +153,7 @@ docker-compose --profile dev up -d
 
 ```bash
 # 检查应用健康状态
-curl http://localhost:3000/api/health
+curl http://localhost:3005/api/health
 
 # 预期响应：{"ok":true}
 ```
@@ -206,7 +206,7 @@ docker stats
 3. **端口冲突**
    ```bash
    # 检查端口占用
-   lsof -i :3000
+   lsof -i :3005
    
    # 修改docker-compose.yml中的端口映射
    ```

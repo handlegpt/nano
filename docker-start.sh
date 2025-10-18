@@ -51,9 +51,9 @@ docker-compose ps
 # 检查应用健康状态
 echo "🏥 检查应用健康状态..."
 for i in {1..30}; do
-    if curl -f http://localhost:3000/api/health > /dev/null 2>&1; then
+    if curl -f http://localhost:3005/api/health > /dev/null 2>&1; then
         echo "✅ 应用启动成功！"
-        echo "🌐 访问地址: http://localhost:3000"
+        echo "🌐 访问地址: http://localhost:3005"
         echo "📊 查看日志: docker-compose logs -f app"
         echo "🛑 停止服务: docker-compose down"
         exit 0
