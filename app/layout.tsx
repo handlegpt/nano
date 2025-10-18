@@ -63,7 +63,7 @@ export default function RootLayout({
         <link rel="icon" href="/favicon.ico" />
         <link rel="manifest" href="/site.webmanifest" />
         
-        <link rel="preconnect" href="https://nanobanana.ai" crossOrigin="anonymous" />
+        <link rel="preconnect" href="https://och.ai" crossOrigin="anonymous" />
         <meta property="og:image:alt" content="Nanobanana AI image editor · Google Gemini 2.5 Flash" />
         <meta name="twitter:image:alt" content="Nanobanana AI image editor · Google Gemini 2.5 Flash" />
         <script
