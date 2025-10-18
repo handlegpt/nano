@@ -8,13 +8,18 @@ import Footer from "@/app/components/Footer";
 const inter = Inter({ subsets: ["latin"], display: "swap" });
 
 export const metadata: Metadata = {
-  title: "Nano Banana – Advanced AI Image Editor | Gemini 2.5 Flash",
-  description: "Nanobanana AI image editor powered by Gemini 2.5 Flash. Edit, replace, and restyle photos with simple prompts while preserving faces and scene.",
+  title: "Och AI – Advanced AI Image Editor | Gemini 2.5 Flash",
+  description: "Och AI - Free AI image editor powered by Google Gemini 2.5 Flash. Edit, replace, and restyle photos with simple text prompts while preserving faces and scenes. Professional AI image editing made accessible.",
   keywords: [
-    "nanobanana",
-    "nano banana",
+    "och ai",
+    "ochre ai", 
+    "free ai",
     "AI image editor",
-    "Google Gemini 2.5 Flash image editor"
+    "Google Gemini 2.5 Flash image editor",
+    "free AI image editing",
+    "AI photo editor",
+    "text to image",
+    "image to image"
   ],
   metadataBase: new URL("https://www.och.ai"),
   alternates: { canonical: "https://www.och.ai" },
@@ -27,15 +32,15 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     url: "https://www.och.ai",
-    title: "Nano Banana – Advanced AI Image Editor | Gemini 2.5 Flash",
-    description: "Nanobanana AI image editor powered by Gemini 2.5 Flash. Edit, replace, and restyle photos with simple prompts while preserving faces and scene.",
-    siteName: "Nano Banana",
+    title: "Och AI – Advanced AI Image Editor | Gemini 2.5 Flash",
+    description: "Och AI - Free AI image editor powered by Google Gemini 2.5 Flash. Edit, replace, and restyle photos with simple text prompts while preserving faces and scenes. Professional AI image editing made accessible.",
+    siteName: "Och AI",
     images: [{ url: "/og/home.png", width: 1200, height: 630, alt: "Nanobanana AI image editor · Google Gemini 2.5 Flash" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Nano Banana – Advanced AI Image Editor | Gemini 2.5 Flash",
-    description: "Nanobanana AI image editor powered by Gemini 2.5 Flash. Edit, replace, and restyle photos with simple prompts while preserving faces and scene.",
+    title: "Och AI – Advanced AI Image Editor | Gemini 2.5 Flash",
+    description: "Och AI - Free AI image editor powered by Google Gemini 2.5 Flash. Edit, replace, and restyle photos with simple text prompts while preserving faces and scenes. Professional AI image editing made accessible.",
     images: ["/og/home.png"],
   },
 };
@@ -44,7 +49,7 @@ const ORG_JSONLD = {
   "@context": "https://schema.org",
   "@type": "Organization",
   "@id": "https://www.och.ai/#org",
-  "name": "Nano Banana",
+  "name": "Och AI",
   "url": "https://www.och.ai",
   "logo": { "@type": "ImageObject", "url": "https://www.och.ai/og/home.png" }
 };
@@ -69,7 +74,7 @@ export default function RootLayout({
               {
                 "@type": "Organization",
                 "@id": "https://www.och.ai/#org",
-                "name": "Nano Banana",
+                "name": "Och AI",
                 "url": "https://www.och.ai",
                 "logo": "https://www.och.ai/og/home.png"
               },
@@ -77,7 +82,7 @@ export default function RootLayout({
                 "@type": "WebSite",
                 "@id": "https://www.och.ai/#website",
                 "url": "https://www.och.ai",
-                "name": "Nano Banana",
+                "name": "Och AI",
                 "publisher": { "@id": "https://www.och.ai/#org" },
                 "potentialAction": {
                   "@type": "SearchAction",
