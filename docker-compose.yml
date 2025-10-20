@@ -19,10 +19,10 @@ services:
       context: .
       dockerfile: Dockerfile
       args:
-        NEXT_PUBLIC_SITE_URL: https://och.ai
-        NEXT_PUBLIC_SUPABASE_URL: https://kfkrgafvsribdynvitth.supabase.co
-        NEXT_PUBLIC_SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imtma3JnYWZ2c3JpYmR5bnZpdHRoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjA3NDEzNDQsImV4cCI6MjA3NjMxNzM0NH0.J9ZBBMYz26vv4l5IGLzwHH16mOctz2Sagxm81O76Cls
-        NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: pk_test_your-stripe-publishable-key
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://och.ai}
+        NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL}
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY}
+        NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: ${NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY}
     container_name: ochai-app
     ports:
       - "3005:3000"
