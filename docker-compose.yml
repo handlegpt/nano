@@ -27,7 +27,7 @@ services:
     ports:
       - "3005:3000"
     env_file:
-      - .env.local
+      - .env
     environment:
       - NODE_ENV=production
       - REDIS_URL=redis://redis:6379
