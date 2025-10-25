@@ -1,22 +1,37 @@
 // app/api/db-write/route.ts
 import { NextResponse } from 'next/server';
-import { prisma } from '@/lib/db';
+import { supabase } from '@/lib/supabase';
 
 export const runtime = 'nodejs';
 
 export async function GET() {
   try {
-    const user = await prisma.user.create({
-      data: {
-        // email is optional/unique, leaving it null is fine for this test
+    // 创建新用户
+    const now = new Date().toISOString();
+    const { data: user, error: userError } = await supabase
+      .from('User')
+      .insert({
+        id: crypto.randomUUID(),
         plan: 'free',
         credits: 25,
-      },
-      select: { id: true, credits: true, createdAt: true },
-    });
+        createdAt: now,
+        updatedAt: now,
+      })
+      .select('id, credits, createdAt')
+      .single();
 
-    // Count total users so we can see growth on repeated clicks
-    const userCount = await prisma.user.count();
+    if (userError) {
+      throw new Error(userError.message);
+    }
+
+    // 统计总用户数
+    const { count: userCount, error: countError } = await supabase
+      .from('User')
+      .select('*', { count: 'exact', head: true });
+
+    if (countError) {
+      throw new Error(countError.message);
+    }
 
     return NextResponse.json({ ok: true, user, userCount });
   } catch (err: unknown) {

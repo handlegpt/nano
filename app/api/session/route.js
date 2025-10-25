@@ -1,29 +1,17 @@
 // =============================================================
-// FILE: app/api/session/route.js
+// FILE: app/api/session/route.js - 简化版本使用Supabase
 // PURPOSE: Create/fetch anonymous session via uid cookie.
-// - Uses uid as User.id in DB
-// - Grants 25 starter credits on first visit
-// - Writes a signup_bonus row if a Ledger table exists
 // =============================================================
 
 import { NextResponse } from 'next/server'
 import { cookies as cookieStore, headers as getHeaders } from 'next/headers'
-import { PrismaClient } from '@prisma/client'
 import { randomUUID } from 'crypto'
 import { createClient } from '@supabase/supabase-js'
 
-const prisma = new PrismaClient()
-
-// Helper that works with either Ledger or CreditLedger model names
-async function createLedger(tx, data) {
-  if (tx.ledger?.create) {
-    try { return await tx.ledger.create({ data }) } catch { return null }
-  }
-  if (tx.creditLedger?.create) {
-    try { return await tx.creditLedger.create({ data }) } catch { return null }
-  }
-  return null
-}
+const supabase = createClient(
+  process.env.NEXT_PUBLIC_SUPABASE_URL || '', 
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ''
+)
 
 export async function GET() {
   const jar = await cookieStore()
@@ -37,7 +25,6 @@ export async function GET() {
   // Resolve canonical id via Supabase auth when available
   let canonicalId = ''
   if (accessToken) {
-    const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL || '', process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '')
     const { data: { user: authUser } } = await supabase.auth.getUser(accessToken)
     if (authUser?.id) canonicalId = authUser.id
   }
@@ -51,29 +38,77 @@ export async function GET() {
   // Case 1: Not authenticated -> operate strictly on cookie uid
   if (!canonicalId) {
     const uid = cookieUid
-    let user = await prisma.user.findUnique({ where: { id: uid } })
-    if (!user) {
-      user = await prisma.user.create({ data: { id: uid, credits: 25 } })
-      await createLedger(prisma, { userId: user.id, amount: 25, reason: 'signup_bonus' })
+    
+    // 查找用户
+    const { data: user, error: findError } = await supabase
+      .from('User')
+      .select('*')
+      .eq('id', uid)
+      .single()
+    
+    if (findError && findError.code === 'PGRST116') {
+      // 用户不存在，创建新用户
+      const now = new Date().toISOString()
+      const { data: newUser, error: createError } = await supabase
+        .from('User')
+        .insert({ 
+          id: uid, 
+          credits: 25,
+          createdAt: now,
+          updatedAt: now
+        })
+        .select('*')
+        .single()
+      
+      if (createError) {
+        return NextResponse.json({ ok: false, error: createError.message }, { status: 500 })
+      }
+      
+      return NextResponse.json({ ok: true, uid, balance: newUser.credits })
     }
+    
+    if (findError) {
+      return NextResponse.json({ ok: false, error: findError.message }, { status: 500 })
+    }
+    
     return NextResponse.json({ ok: true, uid, balance: user.credits })
   }
 
-  // Case 2: Authenticated -> set canonical cookie and return canonical balance.
-  // SAFETY: Do NOT auto-merge anon data to avoid cross-user contamination.
-  // If desired, a deliberate import flow can be implemented later.
-  const out = await prisma.$transaction(async (tx) => {
-    let canonical = await tx.user.findUnique({ where: { id: canonicalId } })
-    if (!canonical) {
-      canonical = await tx.user.create({ data: { id: canonicalId, credits: 25 } })
-      await createLedger(tx, { userId: canonicalId, amount: 25, reason: 'signup_bonus' })
+  // Case 2: Authenticated -> set canonical cookie and return canonical balance
+  const { data: canonical, error: findCanonicalError } = await supabase
+    .from('User')
+    .select('*')
+    .eq('id', canonicalId)
+    .single()
+  
+  if (findCanonicalError && findCanonicalError.code === 'PGRST116') {
+    // 创建认证用户
+    const now = new Date().toISOString()
+    const { data: newCanonical, error: createCanonicalError } = await supabase
+      .from('User')
+      .insert({ 
+        id: canonicalId, 
+        credits: 25,
+        createdAt: now,
+        updatedAt: now
+      })
+      .select('*')
+      .single()
+    
+    if (createCanonicalError) {
+      return NextResponse.json({ ok: false, error: createCanonicalError.message }, { status: 500 })
     }
-    const fresh = await tx.user.findUnique({ where: { id: canonical.id } })
-    return { uid: canonical.id, balance: fresh?.credits ?? 0 }
-  })
-
-  // Rewrite cookie to canonical id so future reads use the same id
-  jar.set('uid', out.uid, { httpOnly: true, sameSite: 'lax', path: '/', maxAge: 60 * 60 * 24 * 365 })
-
-  return NextResponse.json({ ok: true, uid: out.uid, balance: out.balance })
+    
+    // 设置cookie
+    jar.set('uid', canonicalId, { httpOnly: true, sameSite: 'lax', path: '/', maxAge: 60 * 60 * 24 * 365 })
+    return NextResponse.json({ ok: true, uid: canonicalId, balance: newCanonical.credits })
+  }
+  
+  if (findCanonicalError) {
+    return NextResponse.json({ ok: false, error: findCanonicalError.message }, { status: 500 })
+  }
+  
+  // 设置cookie
+  jar.set('uid', canonicalId, { httpOnly: true, sameSite: 'lax', path: '/', maxAge: 60 * 60 * 24 * 365 })
+  return NextResponse.json({ ok: true, uid: canonicalId, balance: canonical.credits })
 }
