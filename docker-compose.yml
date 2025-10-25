@@ -1,4 +1,22 @@
 services:
+  # PostgreSQL数据库
+  postgres:
+    image: postgres:15
+    container_name: ochai-postgres-docker
+    environment:
+      POSTGRES_DB: ochai
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
   # Redis缓存（可选，用于会话存储）
   redis:
     image: redis:7-alpine
@@ -31,8 +49,10 @@ services:
     environment:
       - NODE_ENV=production
       - REDIS_URL=redis://redis:6379
-      - DATABASE_URL=${DATABASE_URL}
+      - DATABASE_URL=postgresql://postgres:password@postgres:5432/ochai
     depends_on:
+      postgres:
+        condition: service_healthy
       redis:
         condition: service_healthy
     restart: unless-stopped
@@ -44,4 +64,5 @@ services:
 
 
 volumes:
+  postgres_data:
   redis_data:

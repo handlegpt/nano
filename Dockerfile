@@ -63,6 +63,16 @@ COPY --from=builder --chown=nextjs:nodejs /app/public ./public
 COPY --from=builder /app/prisma ./prisma
 COPY --from=builder /app/node_modules/.prisma ./node_modules/.prisma
 
+# 复制必要的 node_modules 依赖（用于 API 路由和 Supabase）
+COPY --from=deps --chown=nextjs:nodejs /app/node_modules/@supabase ./node_modules/@supabase
+COPY --from=deps --chown=nextjs:nodejs /app/node_modules/@prisma ./node_modules/@prisma
+COPY --from=deps --chown=nextjs:nodejs /app/node_modules/.prisma ./node_modules/.prisma
+
+# 复制其他必要的运行时依赖
+COPY --from=deps --chown=nextjs:nodejs /app/node_modules/@google-cloud ./node_modules/@google-cloud
+COPY --from=deps --chown=nextjs:nodejs /app/node_modules/@google ./node_modules/@google
+COPY --from=deps --chown=nextjs:nodejs /app/node_modules/stripe ./node_modules/stripe
+
 USER nextjs
 
 EXPOSE 3000
