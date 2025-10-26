@@ -7,11 +7,10 @@ FROM base AS deps
 RUN apk add --no-cache libc6-compat
 WORKDIR /app
 
-# 复制package文件和Prisma schema
+# 复制package文件
 COPY package.json package-lock.json* ./
-COPY prisma ./prisma/
 
-# 安装依赖（包括dev依赖，因为需要Prisma）
+# 安装依赖
 RUN npm ci
 
 # 构建阶段
@@ -20,8 +19,7 @@ WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
-# 生成Prisma客户端
-RUN npx prisma generate
+# Prisma已移除，现在使用Supabase
 
 # 设置构建时的环境变量（客户端需要）
 ARG NEXT_PUBLIC_SITE_URL
