@@ -15,11 +15,9 @@ export const runtime = 'nodejs'
 import { NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
 import { createClient } from '@supabase/supabase-js'
-import { PrismaClient } from '@prisma/client'
+import { supabase } from '@/lib/supabase'
 import { randomUUID } from 'crypto'
 import { GoogleGenAI } from '@google/genai'
-
-const prisma = new PrismaClient()
 const DEBUG_SKIP = (process.env.IMAGINE_DEBUG || '').toLowerCase() === 'novertex'
 
 function cfg() {
@@ -76,12 +74,37 @@ async function createLedger(tx, data) {
 }
 
 async function ensureUser(id) {
-  // Fast upsert (no transaction)
-  return prisma.user.upsert({
-    where: { id },
-    update: {},
-    create: { id, credits: 25 },
-  })
+  // 使用Supabase确保用户存在
+  const { data: existingUser, error: findError } = await supabase
+    .from('User')
+    .select('id, credits')
+    .eq('id', id)
+    .single();
+
+  if (findError && findError.code === 'PGRST116') {
+    // 用户不存在，创建新用户
+    const now = new Date().toISOString();
+    const { data: newUser, error: createError } = await supabase
+      .from('User')
+      .insert({
+        id: id,
+        credits: 25,
+        plan: 'free',
+        createdAt: now,
+        updatedAt: now
+      })
+      .select('id, credits')
+      .single();
+
+    if (createError) {
+      throw new Error(createError.message);
+    }
+    return newUser;
+  } else if (findError) {
+    throw new Error(findError.message);
+  }
+
+  return existingUser;
 }
 
 export async function GET() {
@@ -195,35 +218,55 @@ export async function POST(req) {
     }
 
     const startedAt = Date.now()
-    // 3) Short tx: decrement credits + ledger + job log
-    const out = await prisma.$transaction(async (tx) => {
-      const fresh = await tx.user.findUnique({ where: { id } })
-      if (!fresh || fresh.credits < 1) {
-        return { balance: fresh?.credits ?? 0 }
-      }
-      const updated = await tx.user.update({
-        where: { id },
-        data: { credits: { decrement: 1 } },
+    // 3) 使用Supabase扣除积分
+    const { data: freshUser, error: userError } = await supabase
+      .from('User')
+      .select('credits')
+      .eq('id', id)
+      .single();
+
+    if (userError || !freshUser || freshUser.credits < 1) {
+      return json({ ok: false, error: 'Not enough credits' }, { status: 402 });
+    }
+
+    const newCredits = freshUser.credits - 1;
+    const { data: updatedUser, error: updateError } = await supabase
+      .from('User')
+      .update({
+        credits: newCredits,
+        updatedAt: new Date().toISOString()
       })
-      await createLedger(tx, {
-        userId: id,
-        amount: -1,
-        reason: 'image_generation',
-        meta: { modelName: env.model, prompt },
-      })
-      try {
-        await tx.generationJob.create({
-          data: {
-            userId: id,
-            prompt,
-            mode: 'text',
-            latencyMs: Math.max(0, Date.now() - startedAt),
-            success: true,
-          },
-        })
-      } catch {}
-      return { balance: updated.credits }
-    }, { timeout: 15000 })
+      .eq('id', id)
+      .select('credits')
+      .single();
+
+    if (updateError) {
+      throw new Error(updateError.message);
+    }
+
+    // 暂时跳过积分记录和任务记录（等表创建后再启用）
+    // const { error: ledgerError } = await supabase
+    //   .from('CreditLedger')
+    //   .insert({
+    //     userId: id,
+    //     delta: -1,
+    //     reason: 'image_generation',
+    //     ref: null,
+    //     createdAt: new Date().toISOString()
+    //   });
+
+    // const { error: jobError } = await supabase
+    //   .from('GenerationJob')
+    //   .insert({
+    //     userId: id,
+    //     prompt,
+    //     mode: 'text',
+    //     latencyMs: Math.max(0, Date.now() - startedAt),
+    //     success: true,
+    //     createdAt: new Date().toISOString()
+    //   });
+
+    const out = { balance: updatedUser.credits };
 
     return json({ ok: true, dataUrl, balance: out.balance })
   } catch (err) {

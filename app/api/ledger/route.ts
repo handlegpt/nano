@@ -1,7 +1,7 @@
 // app/api/ledger/route.ts
 import { NextResponse } from 'next/server';
 import { cookies, headers } from 'next/headers';
-import { prisma } from '@/lib/db';
+import { supabase } from '@/lib/supabase';
 import { createClient } from '@supabase/supabase-js'
 
 export const runtime = 'nodejs';
@@ -17,17 +17,23 @@ export async function GET(req: Request) {
     // Prefer Supabase auth user id as canonical id when available
     let uid = ''
     if (accessToken) {
-      const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL || '', process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '')
-      const { data: { user } } = await supabase.auth.getUser(accessToken)
+      const supabaseAuth = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL || '', process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '')
+      const { data: { user } } = await supabaseAuth.auth.getUser(accessToken)
       if (user?.id) uid = user.id
     }
     if (!uid) uid = jar.get('uid')?.value || ''
     if (!uid) return NextResponse.json({ ok: false, error: 'No user id available.' }, { status: 400 })
 
-    const user = await prisma.user.findUnique({
-      where: { id: uid },
-      select: { id: true, credits: true, plan: true },
-    });
+    // 获取用户信息
+    const { data: user, error: userError } = await supabase
+      .from('User')
+      .select('id, credits, plan')
+      .eq('id', uid)
+      .single();
+
+    if (userError) {
+      throw new Error(userError.message);
+    }
 
     // Pagination (offset-based)
     const url = new URL(req.url)
@@ -36,14 +42,19 @@ export async function GET(req: Request) {
     const skip = (page - 1) * pageSize
     const take = pageSize + 1 // fetch one extra to determine hasMore
 
-    const items = await prisma.creditLedger.findMany({
-      where: { userId: uid },
-      orderBy: { createdAt: 'desc' },
-      skip,
-      take,
-      select: { createdAt: true, delta: true, reason: true, ref: true },
-    })
-    const hasMore = items.length > pageSize
+    // 获取积分记录
+    const { data: items, error: ledgerError } = await supabase
+      .from('CreditLedger')
+      .select('createdAt, delta, reason, ref')
+      .eq('userId', uid)
+      .order('createdAt', { ascending: false })
+      .range(skip, skip + take - 1);
+
+    if (ledgerError) {
+      throw new Error(ledgerError.message);
+    }
+
+    const hasMore = items && items.length > pageSize
     const ledgers = hasMore ? items.slice(0, pageSize) : items
 
     return NextResponse.json({ ok: true, user, ledgers, page, pageSize, hasMore });

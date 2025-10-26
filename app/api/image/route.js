@@ -3,7 +3,7 @@ export const runtime = 'nodejs';
 
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
-import { prisma } from '@/lib/db';
+import { supabase } from '@/lib/supabase';
 
 export async function POST(req) {
   try {
@@ -31,8 +31,14 @@ export async function POST(req) {
     const uid = jar.get('uid')?.value;
     if (!uid) return NextResponse.json({ ok: false, error: 'No session' }, { status: 401 });
 
-    const user = await prisma.user.findUnique({ where: { id: uid }, select: { credits: true } });
-    if (!user || user.credits < 1) {
+    // 使用Supabase查询用户积分
+    const { data: user, error: userError } = await supabase
+      .from('User')
+      .select('credits')
+      .eq('id', uid)
+      .single();
+
+    if (userError || !user || user.credits < 1) {
       return NextResponse.json({ ok: false, error: 'Not enough credits' }, { status: 402 });
     }
 
@@ -61,16 +67,33 @@ export async function POST(req) {
     const b64 = img?.bytesBase64Encoded || img?.base64Data || img?.imageBytes;
     if (!b64) return NextResponse.json({ ok: false, error: 'No image returned' }, { status: 502 });
 
-    // 3) Deduct 1 credit & record ledger (same pattern you already use)
-    await prisma.$transaction(async (tx) => {
-      await tx.user.update({
-        where: { id: uid },
-        data: { credits: { decrement: 1 } },
-      });
-      await tx.ledger.create({
-        data: { userId: uid, delta: -1, reason: 'usage:generate' },
-      });
-    });
+    // 3) 扣除积分（暂时跳过积分记录，等表创建后再启用）
+    const newCredits = user.credits - 1;
+    const { error: updateError } = await supabase
+      .from('User')
+      .update({
+        credits: newCredits,
+        updatedAt: new Date().toISOString()
+      })
+      .eq('id', uid);
+
+    if (updateError) {
+      throw new Error(updateError.message);
+    }
+
+    // 暂时跳过积分记录
+    // const { error: ledgerError } = await supabase
+    //   .from('CreditLedger')
+    //   .insert({
+    //     userId: uid,
+    //     delta: -1,
+    //     reason: 'usage:generate',
+    //     createdAt: new Date().toISOString()
+    //   });
+
+    // if (ledgerError) {
+    //   throw new Error(ledgerError.message);
+    // }
 
     // Send data URL for easy <img src="...">
     return NextResponse.json({ ok: true, dataUrl: `data:image/png;base64,${b64}` });

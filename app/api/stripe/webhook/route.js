@@ -1,7 +1,7 @@
 // app/api/stripe/webhook/route.js
 import { NextResponse } from 'next/server';
 import Stripe from 'stripe';
-import { prisma } from '@/lib/db';
+import { supabase } from '@/lib/supabase';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -42,27 +42,61 @@ export async function POST(request) {
 
       // One-time credits purchase flow remains supported
       if (uid && credits > 0) {
-        await prisma.$transaction(async (tx) => {
-          await tx.user.update({
-            where: { id: uid },
-            data: { credits: { increment: credits } },
-          });
+        // 获取当前用户积分
+        const { data: user, error: userError } = await supabase
+          .from('User')
+          .select('credits')
+          .eq('id', uid)
+          .single();
 
-          await tx.creditLedger.create({
-            data: {
-              userId: uid,
-              delta: credits,
-              reason: 'purchase:checkout',
-              ref: session.id ?? null,
-            },
-          });
-        });
+        if (userError) {
+          throw new Error(userError.message);
+        }
+
+        // 更新用户积分
+        const newCredits = user.credits + credits;
+        const { error: updateError } = await supabase
+          .from('User')
+          .update({
+            credits: newCredits,
+            updatedAt: new Date().toISOString()
+          })
+          .eq('id', uid);
+
+        if (updateError) {
+          throw new Error(updateError.message);
+        }
+
+        // 暂时跳过积分记录（等表创建后再启用）
+        // const { error: ledgerError } = await supabase
+        //   .from('CreditLedger')
+        //   .insert({
+        //     userId: uid,
+        //     delta: credits,
+        //     reason: 'purchase:checkout',
+        //     ref: session.id ?? null,
+        //     createdAt: new Date().toISOString()
+        //   });
+
+        // if (ledgerError) {
+        //   throw new Error(ledgerError.message);
+        // }
       }
 
       // Attach Stripe customer id to user for subscription management
       const customerId = session?.customer;
       if (uid && customerId) {
-        await prisma.user.update({ where: { id: uid }, data: { stripeId: String(customerId) } });
+        const { error: updateError } = await supabase
+          .from('User')
+          .update({
+            stripeId: String(customerId),
+            updatedAt: new Date().toISOString()
+          })
+          .eq('id', uid);
+
+        if (updateError) {
+          throw new Error(updateError.message);
+        }
       }
     } else if (event.type === 'invoice.paid') {
       // Activate subscription entitlements when first invoice is paid
@@ -72,21 +106,56 @@ export async function POST(request) {
 
       if (customerId && subscriptionId) {
         // Look up the user by stripeId
-        const user = await prisma.user.findFirst({ where: { stripeId: String(customerId) } });
+        const { data: user, error: userError } = await supabase
+          .from('User')
+          .select('id')
+          .eq('stripeId', String(customerId))
+          .single();
+
+        if (userError) {
+          throw new Error(userError.message);
+        }
+
         if (user) {
-          await prisma.user.update({
-            where: { id: user.id },
-            data: { plan: 'pro-monthly' },
-          });
+          const { error: updateError } = await supabase
+            .from('User')
+            .update({
+              plan: 'pro-monthly',
+              updatedAt: new Date().toISOString()
+            })
+            .eq('id', user.id);
+
+          if (updateError) {
+            throw new Error(updateError.message);
+          }
         }
       }
     } else if (event.type === 'customer.subscription.deleted') {
       const sub = event.data.object;
       const customerId = sub.customer;
       if (customerId) {
-        const user = await prisma.user.findFirst({ where: { stripeId: String(customerId) } });
+        const { data: user, error: userError } = await supabase
+          .from('User')
+          .select('id')
+          .eq('stripeId', String(customerId))
+          .single();
+
+        if (userError) {
+          throw new Error(userError.message);
+        }
+
         if (user) {
-          await prisma.user.update({ where: { id: user.id }, data: { plan: 'free' } });
+          const { error: updateError } = await supabase
+            .from('User')
+            .update({
+              plan: 'free',
+              updatedAt: new Date().toISOString()
+            })
+            .eq('id', user.id);
+
+          if (updateError) {
+            throw new Error(updateError.message);
+          }
         }
       }
     }

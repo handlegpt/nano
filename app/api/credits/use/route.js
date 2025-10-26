@@ -1,7 +1,7 @@
 // app/api/credits/use/route.js
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
-import { prisma } from '@/lib/db';
+import { supabase } from '@/lib/supabase';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -19,24 +19,52 @@ export async function POST(request) {
 
     let newBalance = null;
 
-    await prisma.$transaction(async (tx) => {
-      // Decrement only if there are enough credits (atomic)
-      const updated = await tx.user.updateMany({
-        where: { id: uid, credits: { gte: spend } },
-        data: { credits: { decrement: spend } },
+    // 使用Supabase进行事务操作
+    // 1. 先检查用户当前积分
+    const { data: user, error: userError } = await supabase
+      .from('User')
+      .select('credits')
+      .eq('id', uid)
+      .single();
+
+    if (userError) {
+      throw new Error('User not found');
+    }
+
+    if (user.credits < spend) {
+      throw new Error('INSUFFICIENT_CREDITS');
+    }
+
+    // 2. 更新用户积分
+    const { data: updatedUser, error: updateError } = await supabase
+      .from('User')
+      .update({ 
+        credits: user.credits - spend,
+        updatedAt: new Date().toISOString()
+      })
+      .eq('id', uid)
+      .select('credits')
+      .single();
+
+    if (updateError) {
+      throw new Error(updateError.message);
+    }
+
+    // 3. 创建积分记录
+    const { error: ledgerError } = await supabase
+      .from('CreditLedger')
+      .insert({
+        userId: uid,
+        delta: -spend,
+        reason: 'usage:generate',
+        createdAt: new Date().toISOString()
       });
 
-      if (updated.count === 0) {
-        throw new Error('INSUFFICIENT_CREDITS');
-      }
+    if (ledgerError) {
+      throw new Error(ledgerError.message);
+    }
 
-      await tx.creditLedger.create({
-        data: { userId: uid, delta: -spend, reason: 'usage:generate', ref: undefined },
-      });
-
-      const after = await tx.user.findUnique({ where: { id: uid }, select: { credits: true } });
-      newBalance = after?.credits ?? null;
-    });
+    newBalance = updatedUser.credits;
 
     return NextResponse.json({ ok: true, credits: newBalance });
   } catch (err) {

@@ -1,7 +1,7 @@
 // app/api/generate/route.js
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
-import { prisma } from '@/lib/db';
+import { supabase } from '@/lib/supabase';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -22,35 +22,58 @@ export async function POST(request) {
 
     let newBalance = null;
 
-    // Check user's plan and either spend a credit or allow unlimited usage for subscription
-    const user = await prisma.user.findUnique({ where: { id: uid }, select: { credits: true, plan: true } });
-    if (!user) {
+    // 检查用户计划和积分
+    const { data: user, error: userError } = await supabase
+      .from('User')
+      .select('credits, plan')
+      .eq('id', uid)
+      .single();
+
+    if (userError) {
       return NextResponse.json({ ok: false, error: 'USER_NOT_FOUND' }, { status: 400 });
     }
 
     if (user.plan === 'pro-monthly') {
-      // Subscription active: allow usage without decrementing credits
+      // 订阅用户：允许使用而不扣除积分
       newBalance = user.credits;
     } else {
-      // Atomically spend a credit + ledger it
-      await prisma.$transaction(async (tx) => {
-        const updated = await tx.user.updateMany({
-          where: { id: uid, credits: { gte: spend } },
-          data: { credits: { decrement: spend } },
+      // 检查积分是否足够
+      if (user.credits < spend) {
+        return NextResponse.json({ ok: false, error: 'INSUFFICIENT_CREDITS' }, { status: 402 });
+      }
+
+      // 扣除积分
+      const newCredits = user.credits - spend;
+      const { data: updatedUser, error: updateError } = await supabase
+        .from('User')
+        .update({
+          credits: newCredits,
+          updatedAt: new Date().toISOString()
+        })
+        .eq('id', uid)
+        .select('credits')
+        .single();
+
+      if (updateError) {
+        throw new Error(updateError.message);
+      }
+
+      // 记录积分使用
+      const { error: ledgerError } = await supabase
+        .from('CreditLedger')
+        .insert({
+          userId: uid,
+          delta: -spend,
+          reason: 'usage:generate',
+          ref: null,
+          createdAt: new Date().toISOString()
         });
 
-        if (updated.count === 0) throw new Error('INSUFFICIENT_CREDITS');
+      if (ledgerError) {
+        throw new Error(ledgerError.message);
+      }
 
-        await tx.creditLedger.create({
-          data: { userId: uid, delta: -spend, reason: 'usage:generate', ref: undefined },
-        });
-
-        const after = await tx.user.findUnique({
-          where: { id: uid },
-          select: { credits: true },
-        });
-        newBalance = after?.credits ?? null;
-      });
+      newBalance = updatedUser.credits;
     }
 
     // Demo image service (deterministic by seed). We'll swap this for a real model later.

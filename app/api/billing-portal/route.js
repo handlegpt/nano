@@ -1,7 +1,7 @@
 // app/api/billing-portal/route.js
 import { NextResponse } from 'next/server';
 import { cookies, headers } from 'next/headers';
-import { prisma } from '@/lib/db';
+import { supabase } from '@/lib/supabase';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -18,7 +18,17 @@ export async function POST(req) {
     const uid = jar.get('uid')?.value;
     if (!uid) return NextResponse.json({ ok: false, error: 'No uid cookie' }, { status: 400 });
 
-    const user = await prisma.user.findUnique({ where: { id: uid }, select: { stripeId: true } });
+    // 使用Supabase查询用户
+    const { data: user, error: userError } = await supabase
+      .from('User')
+      .select('stripeId')
+      .eq('id', uid)
+      .single();
+
+    if (userError) {
+      return NextResponse.json({ ok: false, error: 'User not found' }, { status: 400 });
+    }
+
     if (!user?.stripeId) return NextResponse.json({ ok: false, error: 'No Stripe customer on file' }, { status: 400 });
 
     const hdrs = await headers();
