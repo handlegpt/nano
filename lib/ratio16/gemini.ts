@@ -47,8 +47,8 @@ function preferInlineImage(response: any): string | null {
 let aiClient: GoogleGenAI | null = null;
 function getAi(): GoogleGenAI {
   if (aiClient) return aiClient;
-  const key = process.env.API_KEY;
-  if (!key) throw new Error("Missing API_KEY");
+  const key = process.env.GOOGLE_AI_API_KEY || process.env.GOOGLE_GENAI_API_KEY;
+  if (!key) throw new Error("Missing GOOGLE_AI_API_KEY or GOOGLE_GENAI_API_KEY");
   aiClient = new GoogleGenAI({ apiKey: key });
   return aiClient;
 }

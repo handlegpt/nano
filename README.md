@@ -1,4 +1,4 @@
-This is the Nano Banana AI Image Editor (Next.js App Router).
+This is the Och AI AI Image Editor (Next.js App Router).
 
 ## Getting Started
 

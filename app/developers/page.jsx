@@ -1,7 +1,7 @@
 export default function DevelopersPage() {
   return (
     <main className="max-w-3xl mx-auto px-4 py-8">
-      <h1 className="text-2xl font-bold text-gray-900">Nano Banana API</h1>
+      <h1 className="text-2xl font-bold text-gray-900">Och AI API</h1>
       <p className="text-gray-600 mt-2">Text-based and image-to-image editing via HTTP. Join the waitlist below.</p>
       <h2 className="text-lg font-semibold text-gray-900 mt-6">Example (Text → Image)</h2>
       <pre className="mt-2 p-3 bg-gray-50 rounded border text-sm overflow-x-auto">{`POST https://api.och.ai/v1/generate

@@ -93,7 +93,7 @@ export default function RootLayout({
               {
                 "@type": "WebApplication",
                 "@id": "https://www.och.ai/#app",
-                "name": "Nano Banana – AI Image Editor",
+                "name": "Och AI – AI Image Editor",
                 "applicationCategory": "Multimedia",
                 "operatingSystem": "Web",
                 "url": "https://www.och.ai"

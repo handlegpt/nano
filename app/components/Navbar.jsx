@@ -61,7 +61,7 @@ export default function Navbar() {
               <img
                 className="h-8 w-auto"
                 src="https://nanobanana.ai/_next/image?url=%2Fbanana-decoration.png&w=640&q=75"
-                alt="Nano Banana"
+                alt="Och AI"
               />
               <span className="ml-2 text-xl font-bold text-gray-900">Och AI</span>
             </Link>

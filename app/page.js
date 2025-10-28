@@ -117,8 +117,8 @@ function ExamplesSection() {
     <section className="py-12 bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="lg:text-center mb-8">
-          <h2 className="text-base text-yellow-700 font-semibold tracking-wide uppercase">See real Nano Banana edits</h2>
-          <p className="mt-2 text-2xl sm:text-3xl font-extrabold text-gray-900">Nano Banana - Before and after examples</p>
+          <h2 className="text-base text-yellow-700 font-semibold tracking-wide uppercase">See real Och AI edits</h2>
+          <p className="mt-2 text-2xl sm:text-3xl font-extrabold text-gray-900">Och AI - Before and after examples</p>
           <p className="mt-2 text-gray-600">Move the handle to compare. Click “Try this” to prefill the editor.</p>
         </div>
         <div className="grid grid-cols-1 gap-6">
@@ -479,7 +479,7 @@ function HomeGeneratorSection({ showSignIn, onShowSignIn }) {
         {/* Heading */}
         <div className="lg:text-center">
           <h2 className="text-base text-yellow-700 font-semibold tracking-wide uppercase">AI Image Editor</h2>
-          <p className="mt-2 text-3xl leading-8 font-extrabold tracking-tight text-gray-900 sm:text-4xl">Try the Nano Banana Editor</p>
+          <p className="mt-2 text-3xl leading-8 font-extrabold tracking-tight text-gray-900 sm:text-4xl">Try the Och AI Editor</p>
           <p className="mt-4 max-w-2xl text-lg sm:text-xl text-gray-600 lg:mx-auto">
             {isAuthed ? <>Credits: <span className="font-semibold">{balance}</span></> : <>Sign in to get free credits and start generating images.</>}
           </p>
@@ -734,7 +734,7 @@ function ClientFrame() {
     <iframe
       ref={ref}
       src="/nb169-app/index.html"
-      title="Nano Banana 16:9 Editor"
+      title="Och AI 16:9 Editor"
       className="w-full h-full border-0"
       loading="lazy"
       referrerPolicy="no-referrer-when-downgrade"
@@ -828,7 +828,7 @@ export default function HomePage() {
           "@context": "https://schema.org",
           "@type": "WebApplication",
           "@id": "https://www.och.ai/#app",
-          "name": "Nano Banana – AI Image Editor",
+          "name": "Och AI – AI Image Editor",
           "applicationCategory": "BusinessApplication",
           "operatingSystem": "Web",
           "url": "https://www.och.ai/",
@@ -848,7 +848,7 @@ export default function HomePage() {
           "@type": "WebPage",
           "@id": "https://www.och.ai/#webpage",
           "url": "https://www.och.ai/",
-          "name": "Nano Banana – AI Image Editor",
+          "name": "Och AI – AI Image Editor",
           "isPartOf": { "@id": "https://www.och.ai/#website" },
           "about": { "@id": "https://www.och.ai/#app" }
         }}
@@ -878,10 +878,10 @@ export default function HomePage() {
               <ul className="mt-3 text-sm sm:text-base md:text-lg text-gray-800 leading-snug md:leading-relaxed max-w-2xl list-disc pl-5 space-y-1.5">
                 <li>Easily transform images in Och AI with simple text prompts.</li>
                 <li>Och AI maintains consistent characters across edits.</li>
-                <li>Create stunning visuals with real Och AI from Google.</li>
+                <li>Create stunning visuals with real Nano Banana from Google.</li>
               </ul>
               <h3 className="mt-2 text-base sm:text-lg text-gray-800 italic">
-                Easy-to-use service utilizing Google's Och AI API technology.
+                Easy-to-use service utilizing Google's Nano Banana API technology.
               </h3>
             </div>
             <div className="relative min-h-[280px] sm:min-h-[360px] lg:min-h-[460px]">
@@ -921,13 +921,13 @@ export default function HomePage() {
       <section id="what-is-nano-banana" className="py-12 bg-white">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="lg:text-center mb-6">
-            <p className="text-sm text-yellow-700 font-semibold tracking-wide uppercase">What is Nano Banana?</p>
-            <h2 className="mt-2 text-2xl sm:text-3xl font-extrabold text-gray-900">What is Nano Banana?</h2>
+            <p className="text-sm text-yellow-700 font-semibold tracking-wide uppercase">What is Och AI?</p>
+            <h2 className="mt-2 text-2xl sm:text-3xl font-extrabold text-gray-900">What is Och AI?</h2>
             <p className="mt-2 text-gray-700">Fast, high-quality AI image generation and editing</p>
           </div>
           <div className="prose prose-gray max-w-none">
             <p>
-              “Nano Banana” is the community nickname for Google’s Gemini 2.5 Flash Image model—a fast, high-quality AI for image generation and text-based image editing (remove/replace objects, change backgrounds, merge images, keep character identity consistent, etc.). All outputs include SynthID provenance watermarking.
+              “Och AI” is the community nickname for Google’s Gemini 2.5 Flash Image model—a fast, high-quality AI for image generation and text-based image editing (remove/replace objects, change backgrounds, merge images, keep character identity consistent, etc.). All outputs include SynthID provenance watermarking.
             </p>
           </div>
           <div className="mt-6 grid md:grid-cols-2 gap-6">
@@ -943,7 +943,7 @@ export default function HomePage() {
               </ul>
             </div>
             <div className="bg-gray-50 rounded-lg p-5 border">
-              <h3 className="text-lg font-semibold text-gray-900">Why people call it “Nano Banana”</h3>
+              <h3 className="text-lg font-semibold text-gray-900">Why people call it “Och AI”</h3>
               <p className="mt-3 text-gray-800">
                 It started as a shorthand used by developers and creators online for Gemini 2.5 Flash Image, and the name stuck as the model went mainstream.
               </p>
@@ -964,14 +964,14 @@ export default function HomePage() {
             Ready to revolutionize your image editing?
           </h2>
           <p className="mt-3 max-w-2xl mx-auto text-xl text-yellow-100 sm:mt-4">
-            Join creators using Nano Banana for fast, consistent edits.
+            Join creators using Och AI for fast, consistent edits.
           </p>
           <div className="mt-8">
             <a
               href="#generator"
               className="inline-flex items-center px-6 py-3 rounded-md text-yellow-700 bg-white hover:bg-gray-50"
             >
-              Try Nano Banana Now
+              Try Och AI Now
             </a>
           </div>
         </div>
