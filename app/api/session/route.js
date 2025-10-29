@@ -53,7 +53,7 @@ export async function GET() {
         .from('User')
         .insert({ 
           id: uid, 
-          credits: 25,
+          credits: 5,
           createdAt: now,
           updatedAt: now
         })
@@ -88,7 +88,7 @@ export async function GET() {
       .from('User')
       .insert({ 
         id: canonicalId, 
-        credits: 25,
+        credits: 5,
         createdAt: now,
         updatedAt: now
       })
