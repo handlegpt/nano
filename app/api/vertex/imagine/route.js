@@ -88,7 +88,7 @@ async function ensureUser(id) {
       .from('User')
       .insert({
         id: id,
-        credits: 25,
+        credits: 5,
         plan: 'free',
         createdAt: now,
         updatedAt: now
